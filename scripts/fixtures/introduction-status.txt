@@ -1,0 +1,4 @@
+│                          │ It is written in the Book of The Lady:                         │cursed tin of spinach {10}│
+│Snapstead the Neutral Human Rambler                            St:9  Dx:15 Co:14│                                     │
+│HP:[   10 / 10   ] AC:10 Xp:1(20) Dungeons of Doom:1           In:11 Wi:8  Ch:18│                                     │
+│Pw:[    2 / 2    ] $154 T:1                                                     │                                     │
