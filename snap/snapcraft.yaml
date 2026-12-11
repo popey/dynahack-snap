@@ -18,7 +18,15 @@ parts:
     plugin: cmake
     source: https://github.com/tung/DynaHack.git
     source-tag: "v0.6.0"
+    source-depth: 1
+    override-pull: |
+      set -eu
+      craftctl default
+      expected=25aaf2ab6a27a9104864d22337d7117c7d261571
+      test "$(git rev-parse HEAD)" = "$expected"
+      test "$(git rev-parse 'refs/tags/v0.6.0^{commit}')" = "$expected"
     build-packages:
+      - git
       - zlib1g-dev
       - libncurses-dev
       - bison
@@ -26,9 +34,12 @@ parts:
     stage-packages:
       - libncursesw6
     override-build: |
+      set -eu
       craftctl default
-      mv $CRAFT_PART_INSTALL/root/dynahack/dynahack-data/* $CRAFT_PART_INSTALL/
-      rm -rf $CRAFT_PART_INSTALL/root
+      mv "$CRAFT_PART_INSTALL"/root/dynahack/dynahack-data/* "$CRAFT_PART_INSTALL/"
+      rm -rf "$CRAFT_PART_INSTALL/root"
+      install -d "$CRAFT_PART_INSTALL/usr/share/dynahack"
+      git -C "$CRAFT_PART_SRC" rev-parse HEAD > "$CRAFT_PART_INSTALL/usr/share/dynahack/upstream-revision"
 
 apps:
   dynahack:
