@@ -53,6 +53,18 @@ class SourcePolicyTests(unittest.TestCase):
         result = self.invoke()
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_annotated_tag_peels_to_reviewed_commit(self):
+        self.git('-C', str(self.repo), 'tag', '-f', '-a', 'v0.6.0',
+                 self.first, '-m', 'Reviewed release')
+        self.assertNotEqual(self.git('-C', str(self.repo), 'rev-parse', 'v0.6.0'), self.first)
+        result = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_moved_annotated_tag_is_rejected(self):
+        self.git('-C', str(self.repo), 'tag', '-f', '-a', 'v0.6.0',
+                 self.second, '-m', 'Moved release')
+        self.assertNotEqual(self.invoke().returncode, 0)
+
     def test_changed_head_is_rejected(self):
         self.git('-C', str(self.repo), 'checkout', '--detach', self.second)
         self.assertNotEqual(self.invoke().returncode, 0)

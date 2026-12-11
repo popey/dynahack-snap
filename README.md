@@ -28,8 +28,9 @@ The installed snap records this revision in `usr/share/dynahack/upstream-revisio
 CI builds and reviews the snap on Ubuntu 24.04, installs those exact bytes with
 strict confinement, and runs `python3 -O scripts/installed-test.py`. The test
 requires Python's YAML, Pexpect and Pyte packages. It verifies metadata, upstream
-identity, binary and artifact hashes, the running AppArmor profile, terminal
-startup, a new game, one turn, saving, reopening and clean exits. Rendered terminal
+identity and the artifact hash, and records the binary hash. It checks the running
+AppArmor profile, terminal startup, a new game, one turn, saving, reopening and
+clean exits. Rendered terminal
 frames, raw terminal output and a JSON result are retained with the snap.
 
 The test creates a unique directory within the test account's snap data and
