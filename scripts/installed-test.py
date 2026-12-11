@@ -102,7 +102,12 @@ def main():
         source = (root / 'usr/share/dynahack/upstream-revision').read_text().strip()
         identity(meta, source)
         artifact = Path('/var/lib/snapd/snaps') / ('dynahack_' + root.resolve().name + '.snap')
-        result.update(version=meta['version'], source_commit=source, artifact_sha256=sha(artifact), binary_sha256=sha(root / 'dynahack'))
+        # snapd's stored blob is root-readable. Elevate only this read-only hash
+        # command; terminal gameplay and all fixture files stay unprivileged.
+        stored_hash = subprocess.check_output(['sudo', '-n', 'sha256sum', str(artifact)], text=True, timeout=15).split()
+        require(len(stored_hash) == 2 and re.fullmatch(r'[0-9a-f]{64}', stored_hash[0])
+                and stored_hash[1] == str(artifact), 'Unexpected installed artifact hash receipt')
+        result.update(version=meta['version'], source_commit=source, artifact_sha256=stored_hash[0], binary_sha256=sha(root / 'dynahack'))
         if os.environ.get('SNAP_FILE'):
             require(sha(os.environ['SNAP_FILE']) == result['artifact_sha256'], 'Installed bytes differ from CI artifact')
         result['checks'].append('installed-identity')

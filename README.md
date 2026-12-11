@@ -35,7 +35,9 @@ frames, raw terminal output and a JSON result are retained with the snap.
 The test creates a unique directory within the test account's snap data and
 passes it explicitly as both the game's user and variable-data directory. It
 never selects existing user saves and removes only its own fixture. Use a
-disposable, unprivileged account with the candidate snap installed. A local guard
+disposable, unprivileged account with the candidate snap installed. The account
+needs passwordless `sudo sha256sum` access to snapd's stored snap file for the
+read-only artifact comparison; gameplay never runs as root. A local guard
 check is `python3 -O -m unittest discover -s scripts`.
 
 This validates amd64 only. It does not promote a Store channel or establish ARM
