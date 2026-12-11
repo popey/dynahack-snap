@@ -11,7 +11,7 @@ import time
 import pexpect
 import pyte
 import yaml
-from validation import identity, require, turn
+from validation import gameplay_ready, identity, require, turn
 
 
 def sha(path):
@@ -66,11 +66,7 @@ class Terminal:
         return self.wait('menu', lambda text: 'new game' in text and 'load game' in text and 'quit' in text)
 
     def gameplay(self, minimum=None):
-        def ready(text):
-            if 'Snapstead' not in text or 'HP:' not in text or not re.search(r'\bT:\s*\d+', text):
-                return False
-            return minimum is None or turn(text) > minimum
-        return self.wait('gameplay', ready, more=True)
+        return self.wait('gameplay', lambda text: gameplay_ready(text, minimum), more=True)
 
     def save(self):
         self.child.send('S')
@@ -127,6 +123,8 @@ def main():
         terminal = Terminal(args, env, evidence, 'first')
         terminal.menu(); terminal.confinement()
         terminal.child.send('n')
+        terminal.wait('introduction', lambda text: 'It is written in the Book' in text)
+        terminal.child.send(' ')
         initial = turn(terminal.gameplay())
         terminal.child.send('.')
         advanced = turn(terminal.gameplay(initial))

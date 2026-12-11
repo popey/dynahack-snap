@@ -16,3 +16,10 @@ def turn(screen):
     matches = re.findall(r'\bT:\s*(\d+)\b', screen)
     require(len(matches) == 1, 'Missing or ambiguous rendered turn counter')
     return int(matches[0])
+
+def gameplay_ready(screen, minimum=None):
+    if ('It is written in the Book' in screen or '--More--' in screen
+            or 'Snapstead' not in screen or 'HP:' not in screen
+            or not re.search(r'\bT:\s*\d+', screen)):
+        return False
+    return minimum is None or turn(screen) > minimum

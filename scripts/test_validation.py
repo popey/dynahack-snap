@@ -1,5 +1,6 @@
 import unittest
-from validation import SOURCE, identity, require, turn
+from pathlib import Path
+from validation import SOURCE, gameplay_ready, identity, require, turn
 
 
 class ValidationTests(unittest.TestCase):
@@ -20,6 +21,16 @@ class ValidationTests(unittest.TestCase):
         for text in ('', 'T:unknown', 'T:2 T:3'):
             with self.subTest(text=text), self.assertRaises(RuntimeError):
                 turn(text)
+
+    def test_introduction_overlay_does_not_count_as_ready_gameplay(self):
+        captured = (Path(__file__).parent / 'fixtures/introduction-status.txt').read_text()
+        self.assertIn('HP:', captured)
+        self.assertEqual(turn(captured), 1)
+        self.assertFalse(gameplay_ready(captured))
+        self.assertFalse(gameplay_ready(captured, 0))
+        self.assertTrue(gameplay_ready('Snapstead HP:10 T:2', 1))
+        self.assertFalse(gameplay_ready('Snapstead HP:10 T:1', 1))
+        self.assertFalse(gameplay_ready('Snapstead HP:10 T:2 --More--', 1))
 
 
 if __name__ == '__main__':
